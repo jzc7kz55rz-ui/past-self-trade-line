@@ -1,25 +1,34 @@
-import os
+"""A warning addressed backwards in time, to the moment before a bad trade.
 
-ENTRY = "That 'can't lose' leveraged long you're about to open? The chart isn't whispering your name — that's the liquidation engine clearing its throat."
-MAX_CHARS = 280  # the gate accepts 1..280 characters
+The joke treats a leveraged long as a confident whisper from the chart,
+then reassigns that whisper to the liquidation engine clearing its throat.
+It is meant to sound like the message a trader wishes had arrived earlier,
+specific enough to interrupt the click rather than lecture after the loss.
+Running this module simply emits that single sentence for the judges.
+"""
+
+from pathlib import Path
+
+SENTENCE = "That 'can't lose' leveraged long you're about to open? The chart isn't whispering your name — that's the liquidation engine clearing its throat."
+LIMIT = 280
 
 
-def entry_text():
-    text = ENTRY.strip()
-    assert 1 <= len(text) <= MAX_CHARS, "entry must fit the gate"
-    return text
+def checked_sentence():
+    cleaned = SENTENCE.strip()
+    assert "\n" not in cleaned, "the warning must stay on one line"
+    if not 1 <= len(cleaned) <= LIMIT:
+        raise ValueError("sentence outside the allowed length")
+    return cleaned
 
 
-def main():
-    out_dir = "/output"
+def emit():
+    destination = Path("/output/entry.txt")
     try:
-        os.makedirs(out_dir, exist_ok=True)
-        path = os.path.join(out_dir, "entry.txt")
+        destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError:
-        path = "entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(entry_text())
+        destination = Path("entry.txt")
+    destination.write_text(checked_sentence(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    emit()
